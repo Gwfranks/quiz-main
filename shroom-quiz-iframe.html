@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Test Your Knowledge | Shroom Quiz</title>
+  <style>
+    :root {
+      --green: #37634e;
+      --green-dark: #294b3a;
+      --accent: #d8893a;
+      --ink: #222;
+      --muted: #5b625e;
+      --surface: #fff;
+      --page: #f6f6f6;
+      --border: #d9dfdb;
+      --success-bg: #edf5ef;
+      --success-ink: #24543a;
+      --error-bg: #fff1ed;
+      --error-ink: #8a321f;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--page); }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 28px);
+      color: var(--ink);
+      background: var(--page);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.55;
+    }
+    main {
+      width: min(100%, 760px);
+      min-height: min(760px, calc(100vh - 56px));
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 48px);
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 3px 18px rgb(0 0 0 / 7%);
+    }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--green);
+      font-size: .95rem;
+      font-weight: 700;
+    }
+    .topline span:last-child { text-align: right; }
+    .progress-track {
+      height: 7px;
+      margin: 0 0 30px;
+      overflow: hidden;
+      background: #e8ece9;
+      border-radius: 999px;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--green);
+      border-radius: inherit;
+      transition: width .2s ease;
+    }
+    h1, h2 { color: var(--ink); line-height: 1.2; }
+    h1 { margin: 0 0 18px; font-size: clamp(1.7rem, 4vw, 2.25rem); }
+    h2 { margin: 0 0 18px; font-size: clamp(1.35rem, 3.4vw, 1.75rem); }
+    p { margin: 0 0 18px; }
+    .intro { max-width: 62ch; font-size: 1.08rem; }
+    .question-copy { margin: 0 0 24px; font-size: 1.12rem; }
+    .answers { display: grid; gap: 11px; margin-top: 20px; }
+    button {
+      font: inherit;
+    }
+    .answer, .primary, .secondary {
+      display: block;
+      width: 100%;
+      min-height: 50px;
+      padding: .85rem 1rem;
+      border: 2px solid var(--green);
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    }
+    .answer:hover:not(:disabled), .primary:hover, .secondary:hover {
+      background: #fff;
+      color: var(--green);
+      transform: translateY(-1px);
+    }
+    .answer:disabled { cursor: default; opacity: .82; }
+    .answer[aria-pressed="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .primary, .secondary { width: auto; min-width: 180px; text-align: center; }
+    .secondary {
+      background: #fff;
+      color: var(--green);
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .feedback {
+      margin-top: 24px;
+      padding: 16px;
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
+    .feedback.incorrect {
+      border-left-color: #b94a32;
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
+    .feedback h2 { margin-bottom: 8px; font-size: 1.25rem; color: inherit; }
+    .feedback p:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .result-score {
+      margin: 22px 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--green);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      main {
+        min-height: 100vh;
+        padding: 22px 18px 30px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .topline { align-items: flex-start; font-size: .88rem; }
+      .actions { flex-direction: column; }
+      .primary, .secondary { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="quiz" aria-labelledby="page-title">
+    <div class="topline">
+      <span id="progress-label">Test Your Knowledge</span>
+      <span id="score" aria-live="polite">Answers Correct: 0</span>
+    </div>
+    <div class="progress-track" id="progress-track" role="progressbar"
+         aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <section id="screen" aria-live="polite" aria-atomic="true">
+      <h1 id="page-title">Test Your Knowledge</h1>
+      <p class="intro">There are many myths and misconceptions that exist around psilocybin and magic mushrooms. See how many questions you can get correct!</p>
+      <div class="actions">
+        <button class="primary" id="start-button" type="button">Start</button>
+      </div>
+    </section>
+    <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const questions = [
+        {
+          prompt: "Magic Mushrooms are addictive and have a high potential for abuse",
+          answers: ["True", "False"],
+          correct: [1],
+          explanation: "Given psychedelic experiences are generally intense and tiring, the likelihood of someone becoming addicted to Magic Mushrooms and abusing them is rare."
+        },
+        {
+          prompt: "Psilocybin has been found to ________ symptoms of depression for substantial periods of time after use.",
+          answers: ["A. Increase", "B. Reduce", "C. Not Effect"],
+          correct: [1],
+          explanation: "While not entirely understood, psilocybin has been found to have a positive impact on individuals suffering from depression for extended periods of time following use."
+        },
+        {
+          prompt: "Psilocybin is a viable treatment for every mental illness and individual.",
+          answers: ["True", "False"],
+          correct: [1],
+          explanation: "Although it has been found to treat depression effectively, more research is needed to understand how it impacts individuals with Bipolar, Schizophrenia and ADHD."
+        },
+        {
+          prompt: "The chances of an individual experiencing psychosis or detrimental side effects after taking psilocybin is ________.",
+          answers: ["A. High", "B. Impossible", "C. Rare"],
+          correct: [2],
+          explanation: "Although there is a chance that a psychedelic experience with psilocybin can negatively impact an individual, those experiences are rare and can be mitigated depending on set and setting."
+        },
+        {
+          prompt: "What group(s) has been found to benefit from psilocybin assisted therapy?",
+          answers: [
+            "A. Veterans",
+            "B. First Responders",
+            "C. Individuals with Terminal Illnesses",
+            "D. All the Above",
+            "E. None of the Above"
+          ],
+          correct: [0, 1, 2, 3],
+          explanation: "Various demographics and groups including service members have been found to benefit from the qualities of psilocybin that shape perspective and allow for deep introspection."
+        },
+        {
+          prompt: "Magic Mushrooms are easily identifiable and safe to consume if found in the wild.",
+          answers: ["A. Yes", "B. Maybe", "C. No"],
+          correct: [2],
+          explanation: "There are over 100 types of psilocybin containing mushrooms and each type has many look-alikes that are deadly or incredibly dangerous to consume."
+        },
+        {
+          prompt: "Magic Mushrooms are for the most part legal across the United States.",
+          answers: ["True", "False"],
+          correct: [1],
+          explanation: "Even in cities where magic mushrooms are decriminalized, the states they belong to and the country as a whole has yet to legalize psilocybin containing mushrooms."
+        },
+      ];
+
+      const screen = document.getElementById("screen");
+      const scoreEl = document.getElementById("score");
+      const progressLabel = document.getElementById("progress-label");
+      const progressTrack = document.getElementById("progress-track");
+      const progressFill = document.getElementById("progress-fill");
+      const announcement = document.getElementById("announcement");
+
+      let current = -1;
+      let score = 0;
+      let answered = false;
+
+      function updateStatus() {
+        scoreEl.textContent = `Answers Correct: ${score}`;
+        const completed = Math.max(0, current + (answered ? 1 : 0));
+        progressTrack.setAttribute("aria-valuenow", String(completed));
+        progressFill.style.width = `${(completed / questions.length) * 100}%`;
+        progressLabel.textContent = current < 0 ? "Test Your Knowledge" :
+          current >= questions.length ? "Quiz Complete" : `Question ${current + 1} of ${questions.length}`;
+      }
+
+      function focusHeading() {
+        const heading = screen.querySelector("h1, h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
+      }
+
+      function startQuiz() {
+        current = 0;
+        score = 0;
+        answered = false;
+        updateStatus();
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        answered = false;
+        const q = questions[current];
+        screen.innerHTML = `
+          <h2 id="question-heading">Question ${current + 1}</h2>
+          <p class="question-copy" id="question-prompt"></p>
+          <div class="answers" id="answers" role="group" aria-labelledby="question-heading question-prompt"></div>
+          <div id="feedback-slot"></div>
+        `;
+        screen.querySelector("#question-prompt").textContent = q.prompt;
+        const answers = screen.querySelector("#answers");
+        q.answers.forEach((answer, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer";
+          button.textContent = answer;
+          button.addEventListener("click", () => chooseAnswer(index));
+          answers.appendChild(button);
+        });
+        updateStatus();
+        focusHeading();
+      }
+
+      function chooseAnswer(index) {
+        if (answered) return;
+        answered = true;
+        const q = questions[current];
+        const isCorrect = q.correct.includes(index);
+        if (isCorrect) score += 1;
+
+        screen.querySelectorAll(".answer").forEach((button, buttonIndex) => {
+          button.disabled = true;
+          button.setAttribute("aria-pressed", String(buttonIndex === index));
+        });
+
+        const feedback = document.createElement("section");
+        feedback.className = `feedback${isCorrect ? "" : " incorrect"}`;
+        feedback.setAttribute("aria-label", isCorrect ? "Correct answer feedback" : "Incorrect answer feedback");
+
+        const heading = document.createElement("h2");
+        heading.textContent = isCorrect ? "Correct!" : "Incorrect";
+        const explanation = document.createElement("p");
+        explanation.textContent = q.explanation;
+        feedback.append(heading, explanation);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "primary";
+        next.textContent = current === questions.length - 1 ? "View Results" : "Continue";
+        next.addEventListener("click", () => {
+          current += 1;
+          if (current >= questions.length) renderResults();
+          else renderQuestion();
+        });
+        actions.appendChild(next);
+        feedback.appendChild(actions);
+        screen.querySelector("#feedback-slot").appendChild(feedback);
+
+        updateStatus();
+        announcement.textContent = `${isCorrect ? "Correct." : "Incorrect."} ${q.explanation} Your score is ${score} out of ${questions.length}.`;
+        next.focus();
+      }
+
+      function renderResults() {
+        updateStatus();
+        let title, message;
+        if (score <= 2) {
+          title = "Try Again";
+          message = "Try again and see if you can get a higher score!";
+        } else if (score <= 4) {
+          title = "Not Bad";
+          message = "Feel free to restart if you want to try for a higher score!";
+        } else {
+          title = "Awesome";
+          message = "Great score, it looks like you know your stuff!";
+        }
+
+        screen.innerHTML = `
+          <h1 id="results-heading"></h1>
+          <p id="results-message"></p>
+          <p class="result-score" id="final-score"></p>
+          <div class="actions"><button class="primary" id="restart-button" type="button">Restart Quiz</button></div>
+        `;
+        screen.querySelector("#results-heading").textContent = title;
+        screen.querySelector("#results-message").textContent = message;
+        screen.querySelector("#final-score").textContent = `Final Score: ${score} / ${questions.length}`;
+        screen.querySelector("#restart-button").addEventListener("click", startQuiz);
+        announcement.textContent = `${title}. ${message} Final score: ${score} out of ${questions.length}.`;
+        focusHeading();
+      }
+
+      document.getElementById("start-button").addEventListener("click", startQuiz);
+      updateStatus();
+    })();
+  </script>
+</body>
+</html>
